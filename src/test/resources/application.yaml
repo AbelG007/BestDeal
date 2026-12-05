@@ -1,0 +1,9 @@
+spring:
+  ai:
+    google:
+      genai:
+        api-key: test-gemini-key
+
+bestdeal:
+  serper:
+    api-key: test-serper-key
