@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BestDeal AI — Smart Price & Product Comparison</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <style>
+        /* Clean styling for Markdown tables and text returned by the LLM */
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+            font-weight: 700;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+        .markdown-body h2 { font-size: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.25rem; }
+        .markdown-body h3 { font-size: 1.1rem; }
+        .markdown-body p { margin-bottom: 0.75rem; line-height: 1.65; color: #334155; }
+        .markdown-body ul, .markdown-body ol { margin-left: 1.25rem; margin-bottom: 0.75rem; list-style: disc; color: #334155; }
+        .markdown-body li { margin-bottom: 0.35rem; }
+        .markdown-body a { color: #2563eb; text-decoration: underline; font-weight: 500; }
+        .markdown-body a:hover { color: #1d4ed8; }
+        .markdown-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.92rem;
+            overflow-x: auto;
+            display: block;
+        }
+        .markdown-body th, .markdown-body td {
+            border: 1px solid #e2e8f0;
+            padding: 0.65rem 0.85rem;
+            text-align: left;
+        }
+        .markdown-body th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .markdown-body tr:nth-child(even) { background-color: #f8fafc; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900">
+
+<div class="max-w-4xl mx-auto px-4 py-10">
+    <!-- Header -->
+    <header class="text-center mb-8">
+      <span class="inline-block bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+        Powered by Spring AI + Live Store Prices
+      </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+            BestDeal AI
+        </h1>
+        <p class="text-slate-600 mt-2">
+            Compare live prices across Indian stores and find out which product is actually better—and why.
+        </p>
+    </header>
+
+    <!-- Search Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
+        <form id="compareForm" class="flex flex-col sm:flex-row gap-3">
+            <input
+                    id="queryInput"
+                    type="text"
+                    required
+                    placeholder="e.g., Compare Sony WH-1000XM5 vs Bose QuietComfort Ultra"
+                    class="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+            <button
+                    id="submitBtn"
+                    type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-semibold px-6 py-3 rounded-xl transition cursor-pointer"
+            >
+                Compare
+            </button>
+        </form>
+
+        <!-- Quick Example Chips -->
+        <div class="flex flex-wrap gap-2 mt-4">
+            <span class="text-xs text-slate-500 self-center mr-1">Try:</span>
+            <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full transition">
+                Sony WH-1000XM5 vs Bose QC Ultra for travel
+            </button>
+            <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full transition">
+                Nothing Phone 3a vs OnePlus Nord CE 4
+            </button>
+            <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full transition">
+                MacBook Air M3 vs ASUS Zenbook 14 OLED
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingBox" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
+        <div class="inline-block w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-3"></div>
+        <p class="text-slate-700 font-medium">Fetching live store prices and analyzing specs...</p>
+        <p class="text-xs text-slate-400 mt-1">This usually takes 4–8 seconds.</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 mb-6 text-sm"></div>
+
+    <!-- Result Card -->
+    <div id="resultCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div id="resultContent" class="markdown-body"></div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('compareForm');
+    const queryInput = document.getElementById('queryInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const loadingBox = document.getElementById('loadingBox');
+    const errorBox = document.getElementById('errorBox');
+    const resultCard = document.getElementById('resultCard');
+    const resultContent = document.getElementById('resultContent');
+
+    // Fill input when clicking an example chip
+    document.querySelectorAll('.example-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+            queryInput.value = btn.textContent.trim();
+            form.requestSubmit();
+        });
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const query = queryInput.value.trim();
+        if (!query) return;
+
+        // Reset UI state
+        errorBox.classList.add('hidden');
+        resultCard.classList.add('hidden');
+        loadingBox.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Searching...';
+
+        try {
+            const res = await fetch('/api/compare', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query })
+            });
+
+            if (!res.ok) {
+                throw new Error(`Server returned HTTP ${res.status}`);
+            }
+
+            const data = await res.json();
+            const rawHtml = marked.parse(data.recommendation || 'No recommendation returned.');
+            const cleanHtml = DOMPurify.sanitize(rawHtml);
+
+            resultContent.innerHTML = cleanHtml;
+            // Make all store links open in a new tab
+            resultContent.querySelectorAll('a').forEach(a => {
+                a.setAttribute('target', '_blank');
+                a.setAttribute('rel', 'noopener noreferrer');
+            });
+
+            resultCard.classList.remove('hidden');
+        } catch (err) {
+            errorBox.textContent = `Something went wrong: ${err.message}`;
+            errorBox.classList.remove('hidden');
+        } finally {
+            loadingBox.classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Compare';
+        }
+    });
+</script>
+</body>
+</html>
