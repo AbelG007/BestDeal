@@ -3,6 +3,8 @@ package com.duck.bestdeal.controller;
 import com.duck.bestdeal.dto.CompareRequest;
 import com.duck.bestdeal.dto.CompareResponse;
 import com.duck.bestdeal.service.ProductComparisonService;
+import jakarta.validation.Valid;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,7 +21,7 @@ public class ComparisonController {
     }
 
     @PostMapping
-    public CompareResponse compare(@RequestBody CompareRequest request) {
+    public CompareResponse compare(@RequestBody @Valid CompareRequest request) {
         return new CompareResponse(comparisonService.compare(request.query()));
     }
 }

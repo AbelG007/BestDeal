@@ -1,3 +1,5 @@
 package com.duck.bestdeal.dto;
 
-public record CompareRequest(String query) {}
+import org.jetbrains.annotations.NotNull;
+
+public record CompareRequest(@NotNull String query) {}
