@@ -8,106 +8,148 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
     <style>
-        /* Clean styling for Markdown tables and text returned by the LLM */
+        :root {
+            --canvas: #f3f6f4;
+            --paper: #ffffff;
+            --ink: #1c2b22;
+            --muted: #5c6b62;
+            --line: #d7e2db;
+            --green: #2c6b4a;
+            --green-deep: #24583d;
+            --green-soft: #e7f2eb;
+            --bar-track: #e6eee9;
+            --bar-a: #2c6b4a;
+            --bar-b: #7ea38d;
+            --bar-c: #b7cfc0;
+        }
+        body { background: var(--canvas); color: var(--ink); }
         .markdown-body h1, .markdown-body h2, .markdown-body h3 {
-            font-weight: 700;
+            font-weight: 600;
             margin-top: 1.25rem;
             margin-bottom: 0.5rem;
-            color: #0f172a;
+            color: var(--ink);
         }
-        .markdown-body h2 { font-size: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.25rem; }
-        .markdown-body h3 { font-size: 1.1rem; }
-        .markdown-body p { margin-bottom: 0.75rem; line-height: 1.65; color: #334155; }
-        .markdown-body ul, .markdown-body ol { margin-left: 1.25rem; margin-bottom: 0.75rem; list-style: disc; color: #334155; }
-        .markdown-body li { margin-bottom: 0.35rem; }
-        .markdown-body a { color: #2563eb; text-decoration: underline; font-weight: 500; }
-        .markdown-body a:hover { color: #1d4ed8; }
+        .markdown-body h2 { font-size: 1.05rem; border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; }
+        .markdown-body h3 { font-size: 1rem; }
+        .markdown-body p { margin-bottom: 0.75rem; line-height: 1.7; color: #314239; }
+        .markdown-body ul, .markdown-body ol { margin-left: 1.15rem; margin-bottom: 0.75rem; list-style: disc; color: #314239; }
+        .markdown-body li { margin-bottom: 0.3rem; }
+        .markdown-body a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
+        .markdown-body a:hover { color: var(--green-deep); }
         .markdown-body table {
             width: 100%;
             border-collapse: collapse;
             margin: 1rem 0;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             overflow-x: auto;
             display: block;
         }
         .markdown-body th, .markdown-body td {
-            border: 1px solid #e2e8f0;
-            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid var(--line);
+            padding: 0.6rem 0.7rem;
             text-align: left;
         }
         .markdown-body th {
-            background-color: #f8fafc;
             font-weight: 600;
-            color: #0f172a;
+            color: var(--muted);
+            font-size: 0.75rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
         }
-        .markdown-body tr:nth-child(even) { background-color: #f8fafc; }
+        .level-track { background: var(--bar-track); }
+        .fill-a { background: var(--bar-a); }
+        .fill-b { background: var(--bar-b); }
+        .fill-c { background: var(--bar-c); }
+        .swatch-a { background: var(--bar-a); }
+        .swatch-b { background: var(--bar-b); }
+        .swatch-c { background: var(--bar-c); }
+        #submitBtn { background: var(--green); }
+        #submitBtn:hover:not(:disabled) { background: var(--green-deep); }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-900">
+<body class="min-h-screen flex flex-col antialiased">
 
-<div class="max-w-4xl mx-auto px-4 py-10">
-    <!-- Header -->
-    <header class="text-center mb-8">
-      <span class="inline-block bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full mb-3">
-        Powered by Spring AI + Live Store Prices
-      </span>
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-            BestDeal AI
-        </h1>
-        <p class="text-slate-600 mt-2">
-            Compare live prices across Indian stores and find out which product is actually better—and why.
+<main class="flex-1">
+<div class="max-w-3xl mx-auto px-4 py-12">
+    <header class="mb-8">
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">BestDeal</h1>
+        <p class="text-sm mt-1" style="color: var(--muted);">
+            Live prices from Indian stores, then a short read on which product fits better.
         </p>
     </header>
 
-    <!-- Search Card -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
-        <form id="compareForm" class="flex flex-col sm:flex-row gap-3">
+    <div class="bg-white rounded-xl border p-4 mb-6" style="border-color: var(--line);">
+        <form id="compareForm" class="flex flex-col sm:flex-row gap-2">
             <input
                     id="queryInput"
                     type="text"
                     required
-                    placeholder="e.g., Compare Sony WH-1000XM5 vs Bose QuietComfort Ultra"
-                    class="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="Compare Sony WH-1000XM5 vs Bose QuietComfort Ultra"
+                    class="flex-1 rounded-lg border px-3 py-2.5 text-sm placeholder:text-[#8a988f] focus:outline-none focus:ring-2 focus:ring-[#2c6b4a]"
+                    style="border-color: var(--line); color: var(--ink);"
             />
             <button
                     id="submitBtn"
                     type="submit"
-                    class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-semibold px-6 py-3 rounded-xl transition cursor-pointer"
+                    class="text-white text-sm font-medium px-5 py-2.5 rounded-lg transition cursor-pointer disabled:opacity-50"
             >
                 Compare
             </button>
         </form>
 
-        <!-- Quick Example Chips -->
-        <div class="flex flex-wrap gap-2 mt-4">
-            <span class="text-xs text-slate-500 self-center mr-1">Try:</span>
-            <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full transition">
+        <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3">
+            <span class="text-xs self-center" style="color: var(--muted);">Try</span>
+            <button type="button" class="example-chip text-xs underline underline-offset-2 cursor-pointer" style="color: var(--green);">
                 Sony WH-1000XM5 vs Bose QC Ultra for travel
             </button>
-            <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full transition">
+            <button type="button" class="example-chip text-xs underline underline-offset-2 cursor-pointer" style="color: var(--green);">
                 Nothing Phone 3a vs OnePlus Nord CE 4
             </button>
-            <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full transition">
+            <button type="button" class="example-chip text-xs underline underline-offset-2 cursor-pointer" style="color: var(--green);">
                 MacBook Air M3 vs ASUS Zenbook 14 OLED
             </button>
         </div>
     </div>
 
-    <!-- Loading State -->
-    <div id="loadingBox" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
-        <div class="inline-block w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-3"></div>
-        <p class="text-slate-700 font-medium">Fetching live store prices and analyzing specs...</p>
-        <p class="text-xs text-slate-400 mt-1">This usually takes 4–8 seconds.</p>
+    <div id="loadingBox" class="hidden border rounded-xl p-8 text-center bg-white mb-6" style="border-color: var(--line);">
+        <div class="inline-block w-6 h-6 border-2 rounded-full animate-spin mb-3" style="border-color: var(--green-soft); border-top-color: var(--green);"></div>
+        <p class="text-sm">Checking store prices and comparing the products.</p>
+        <p class="text-xs mt-1" style="color: var(--muted);">Usually 4–8 seconds.</p>
     </div>
 
-    <!-- Error State -->
-    <div id="errorBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 mb-6 text-sm"></div>
+    <div id="errorBox" class="hidden border rounded-xl p-4 mb-6 text-sm" style="background: #f8f3f3; border-color: #eadfdf; color: #6b3030;"></div>
 
-    <!-- Result Card -->
-    <div id="resultCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        <div id="resultContent" class="markdown-body"></div>
+    <div id="resultCard" class="hidden">
+        <section id="levelsPanel" class="hidden bg-white border rounded-xl p-5 mb-4" style="border-color: var(--line);">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                <h2 class="text-sm font-semibold">Comparison levels</h2>
+                <p class="text-xs" style="color: var(--muted);">1–10 · longer bar is stronger</p>
+            </div>
+            <div id="levelsLegend" class="flex flex-wrap gap-x-4 gap-y-1 mb-4 text-xs" style="color: var(--muted);"></div>
+            <div id="levelsChart" class="space-y-4"></div>
+        </section>
+
+        <section id="pricePanel" class="hidden bg-white border rounded-xl p-5 mb-4" style="border-color: var(--line);">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <h2 class="text-sm font-semibold">Price levels</h2>
+                <p class="text-xs" style="color: var(--muted);">Shorter bar is the lower price</p>
+            </div>
+            <div id="priceChart" class="space-y-3"></div>
+        </section>
+
+        <div class="bg-white border rounded-xl p-5 sm:p-6" style="border-color: var(--line);">
+            <div id="resultContent" class="markdown-body text-sm"></div>
+        </div>
     </div>
 </div>
+</main>
+
+<footer class="border-t mt-8" style="border-color: var(--line);">
+    <div class="max-w-3xl mx-auto px-4 py-5 text-center text-xs leading-5" style="color: var(--muted);">
+        <p>© 2026 BestDeal. All rights reserved.</p>
+        <p>Copyright by aG</p>
+    </div>
+</footer>
 
 <script>
     const form = document.getElementById('compareForm');
@@ -117,8 +159,14 @@
     const errorBox = document.getElementById('errorBox');
     const resultCard = document.getElementById('resultCard');
     const resultContent = document.getElementById('resultContent');
+    const levelsPanel = document.getElementById('levelsPanel');
+    const levelsLegend = document.getElementById('levelsLegend');
+    const levelsChart = document.getElementById('levelsChart');
+    const pricePanel = document.getElementById('pricePanel');
+    const priceChart = document.getElementById('priceChart');
+    const FILL = ['fill-a', 'fill-b', 'fill-c'];
+    const SWATCH = ['swatch-a', 'swatch-b', 'swatch-c'];
 
-    // Fill input when clicking an example chip
     document.querySelectorAll('.example-chip').forEach(btn => {
         btn.addEventListener('click', () => {
             queryInput.value = btn.textContent.trim();
@@ -131,9 +179,10 @@
         const query = queryInput.value.trim();
         if (!query) return;
 
-        // Reset UI state
         errorBox.classList.add('hidden');
         resultCard.classList.add('hidden');
+        levelsPanel.classList.add('hidden');
+        pricePanel.classList.add('hidden');
         loadingBox.classList.remove('hidden');
         submitBtn.disabled = true;
         submitBtn.textContent = 'Searching...';
@@ -150,16 +199,19 @@
             }
 
             const data = await res.json();
-            const rawHtml = marked.parse(data.recommendation || 'No recommendation returned.');
+            const recommendation = data.recommendation || 'No recommendation returned.';
+            const split = splitScores(recommendation);
+            const rawHtml = marked.parse(split.text);
             const cleanHtml = DOMPurify.sanitize(rawHtml);
 
             resultContent.innerHTML = cleanHtml;
-            // Make all store links open in a new tab
             resultContent.querySelectorAll('a').forEach(a => {
                 a.setAttribute('target', '_blank');
                 a.setAttribute('rel', 'noopener noreferrer');
             });
 
+            renderLevels(split.scores);
+            renderPrices(readPrices(resultContent));
             resultCard.classList.remove('hidden');
         } catch (err) {
             errorBox.textContent = `Something went wrong: ${err.message}`;
@@ -170,6 +222,184 @@
             submitBtn.textContent = 'Compare';
         }
     });
+
+    function splitScores(markdown) {
+        const match = markdown.match(/```bestdeal-scores\s*([\s\S]*?)```/i);
+        if (!match) {
+            return { text: markdown, scores: null };
+        }
+        let scores = null;
+        try {
+            scores = JSON.parse(match[1].trim());
+        } catch (e) {
+            scores = null;
+        }
+        return { text: markdown.replace(match[0], '').trim(), scores: scores };
+    }
+
+    function renderLevels(scores) {
+        levelsChart.replaceChildren();
+        levelsLegend.replaceChildren();
+        if (!isScorePayload(scores)) {
+            levelsPanel.classList.add('hidden');
+            return;
+        }
+
+        const products = scores.products.slice(0, 3).map(name => String(name));
+        const criteria = scores.criteria.filter(item => item && item.name && Array.isArray(item.scores));
+        products.forEach((name, index) => levelsLegend.appendChild(legendItem(name, index)));
+
+        const overall = averageScores(products, criteria);
+        levelsChart.appendChild(levelRow('Overall', products, overall));
+        criteria.forEach(item => {
+            levelsChart.appendChild(levelRow(String(item.name), products, item.scores));
+        });
+        levelsPanel.classList.remove('hidden');
+    }
+
+    function isScorePayload(scores) {
+        return Boolean(scores
+            && Array.isArray(scores.products)
+            && scores.products.length > 0
+            && Array.isArray(scores.criteria)
+            && scores.criteria.length > 0);
+    }
+
+    function averageScores(products, criteria) {
+        return products.map((_, index) => {
+            const values = criteria
+                .map(item => Number(item.scores[index]))
+                .filter(value => Number.isFinite(value));
+            if (values.length === 0) return 0;
+            const total = values.reduce((sum, value) => sum + value, 0);
+            return Math.round((total / values.length) * 10) / 10;
+        });
+    }
+
+    function legendItem(name, index) {
+        const item = document.createElement('span');
+        item.className = 'inline-flex items-center gap-1.5';
+        const swatch = document.createElement('span');
+        swatch.className = 'inline-block w-2 h-2 rounded-full ' + SWATCH[index];
+        item.appendChild(swatch);
+        item.appendChild(document.createTextNode(name));
+        return item;
+    }
+
+    function levelRow(label, products, scores) {
+        const block = document.createElement('div');
+        const title = document.createElement('p');
+        title.className = 'text-xs mb-1.5';
+        title.style.color = 'var(--muted)';
+        title.textContent = label;
+        block.appendChild(title);
+
+        products.forEach((name, index) => {
+            const value = clampScore(scores[index]);
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-[1fr_2.25rem] gap-2 items-center mb-1';
+
+            const track = document.createElement('div');
+            track.className = 'level-track h-1.5 rounded-full overflow-hidden';
+            track.setAttribute('role', 'img');
+            track.setAttribute('aria-label', name + ' ' + label + ' ' + value + ' out of 10');
+            const fill = document.createElement('div');
+            fill.className = 'h-full rounded-full ' + FILL[index];
+            fill.style.width = (value / 10 * 100) + '%';
+            track.appendChild(fill);
+
+            const figure = document.createElement('span');
+            figure.className = 'text-xs text-right tabular-nums';
+            figure.textContent = String(value);
+
+            row.append(track, figure);
+            block.appendChild(row);
+        });
+        return block;
+    }
+
+    function clampScore(value) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return 0;
+        return Math.max(0, Math.min(10, Math.round(number * 10) / 10));
+    }
+
+    function readPrices(root) {
+        const table = root.querySelector('table');
+        if (!table) return [];
+        const headers = [...table.querySelectorAll('th')].map(cell => cell.textContent.trim().toLowerCase());
+        const priceIndex = headers.findIndex(header => header.includes('price'));
+        if (priceIndex < 0) return [];
+        const productIndex = headers.findIndex(header => header.includes('product'));
+        const storeIndex = headers.findIndex(header => header.includes('store'));
+
+        return [...table.querySelectorAll('tbody tr, tr')]
+            .map(row => priceRow(row, priceIndex, productIndex, storeIndex))
+            .filter(Boolean)
+            .slice(0, 8)
+            .sort((left, right) => left.amount - right.amount);
+    }
+
+    function priceRow(row, priceIndex, productIndex, storeIndex) {
+        const cells = [...row.querySelectorAll('td')];
+        if (cells.length === 0 || !cells[priceIndex]) return null;
+        const amount = parseAmount(cells[priceIndex].textContent);
+        if (!amount) return null;
+        const product = cellText(cells, productIndex);
+        const store = cellText(cells, storeIndex);
+        const label = [product, store].filter(Boolean).join(' · ') || cells[0].textContent.trim();
+        return { label: label, amount: amount, display: cells[priceIndex].textContent.trim() };
+    }
+
+    function cellText(cells, index) {
+        if (index < 0 || !cells[index]) return '';
+        return cells[index].textContent.trim();
+    }
+
+    function parseAmount(text) {
+        const digits = text.replace(/,/g, '').match(/\d+(?:\.\d+)?/);
+        if (!digits) return null;
+        const amount = Number(digits[0]);
+        return amount > 0 ? amount : null;
+    }
+
+    function renderPrices(offers) {
+        priceChart.replaceChildren();
+        if (offers.length < 2) {
+            pricePanel.classList.add('hidden');
+            return;
+        }
+        const highest = Math.max(...offers.map(offer => offer.amount));
+        offers.forEach(offer => priceChart.appendChild(priceBar(offer, highest)));
+        pricePanel.classList.remove('hidden');
+    }
+
+    function priceBar(offer, highest) {
+        const width = Math.max(8, Math.round((offer.amount / highest) * 100));
+        const row = document.createElement('div');
+        const meta = document.createElement('div');
+        meta.className = 'flex justify-between gap-3 text-xs mb-1';
+        const label = document.createElement('span');
+        label.className = 'truncate';
+        label.textContent = offer.label;
+        label.title = offer.label;
+        const amount = document.createElement('span');
+        amount.className = 'shrink-0 tabular-nums';
+        amount.style.color = 'var(--muted)';
+        amount.textContent = offer.display;
+        meta.append(label, amount);
+
+        const track = document.createElement('div');
+        track.className = 'level-track h-1.5 rounded-full overflow-hidden';
+        track.setAttribute('role', 'img');
+        track.setAttribute('aria-label', offer.label + ' ' + offer.display);
+        const fill = document.createElement('div');
+        fill.className = 'h-full rounded-full fill-a';
+        fill.style.width = width + '%';
+        track.appendChild(fill);
+        row.append(meta, track);
+        return row;
+    }
 </script>
 </body>
 </html>
