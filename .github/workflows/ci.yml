@@ -1,16 +1,13 @@
-name: BestDeal CI
+name: BestDeal CI/CD
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
   pull_request:
-    branches: [ main ]
-
-permissions:
-  contents: read
+    branches: [ "main" ]
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,8 +21,39 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Grant execute permission for Maven Wrapper
-        run: chmod +x mvnw
+      - name: Run Unit & Web Layer Tests
+        run: mvn test -B
 
-      - name: Build and test with Maven
-        run: ./mvnw -B verify
+      - name: Verify Docker Image Build
+        run: docker build -t bestdeal-ai:ci .
+
+  deploy:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to AWS EC2 via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          envs: GEMINI_API_KEY,SERPER_API_KEY
+          script: |
+            set -e
+            cd ~/BestDeal
+            git pull origin main
+            docker build -t bestdeal-ai:latest .
+            docker rm -f bestdeal || true
+            docker run -d \
+              --name bestdeal \
+              --restart unless-stopped \
+              -p 8080:8080 \
+              -e GEMINI_API_KEY="$GEMINI_API_KEY" \
+              -e SERPER_API_KEY="$SERPER_API_KEY" \
+              bestdeal-ai:latest
+            docker image prune -f
